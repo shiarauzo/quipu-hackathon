@@ -1,0 +1,9 @@
+node_modules/
+dist/
+tmp-tiles/
+*.tsbuildinfo
+.env*
+!.env.example
+.vercel/
+artifacts/
+.vercel

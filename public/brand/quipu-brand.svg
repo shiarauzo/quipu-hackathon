@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1080" viewBox="0 0 1440 1080">
+  <rect width="1440" height="1080" fill="#111"/>
+  <g transform="translate(655 150) scale(3)" fill="none">
+    <path d="M7 9c8 0 22 1 29-3M13 10v12c0 7 12 8 12 1 0-6-12-4-12 3v10M25 9v9c0 7 10 7 10 1V8M25 27v11M35 25v7" stroke="#eee" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="720" y="505" text-anchor="middle" fill="#eee" font-family="'Space Grotesk',Arial,sans-serif" font-size="220" font-weight="500" letter-spacing="-15">Quipu</text>
+  <text x="720" y="605" text-anchor="middle" fill="#aaa" font-family="Arial,sans-serif" font-size="28">Hackatón Global del Quipu</text>
+  <rect x="90" y="760" width="615" height="200" fill="#eee"/>
+  <rect x="735" y="760" width="615" height="200" fill="#242424"/>
+  <text x="120" y="925" fill="#111" font-family="monospace" font-size="18">#EEEEEC</text>
+  <text x="765" y="925" fill="#eee" font-family="monospace" font-size="18">#111111</text>
+</svg>

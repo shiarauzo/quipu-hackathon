@@ -1,0 +1,13 @@
+{
+  "framework": "vite",
+  "buildCommand": "pnpm build",
+  "outputDirectory": "dist",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "rewrites": [
+    { "source": "/brand", "destination": "/brand/index.html" },
+    { "source": "/en", "destination": "/en/index.html" },
+    { "source": "/en/brand", "destination": "/en/brand/index.html" },
+    { "source": "/bases", "destination": "/bases/index.html" },
+    { "source": "/en/rules", "destination": "/en/rules/index.html" }
+  ]
+}
