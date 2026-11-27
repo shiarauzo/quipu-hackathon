@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { CuscoMap } from "./CuscoMap";
 import { InkFrame } from "./Ink";
 import type { Language } from "./content";
+import peopleRow from "./people-row.svg?raw";
 
 const cordColors = ["clay", "ochre", "blue", "green", "violet"] as const;
 
@@ -29,17 +30,20 @@ const copy = {
       { kind: "text", title: "Sirve a quien investiga.", text: "El jurado es de arqueología y de desarrollo." },
       { kind: "section", title: "Cómo entrar" },
       { kind: "place", title: "Del viernes 27 al domingo 29.", text: "En el Instituto KHIPU, Cusco, o desde cualquier país." },
-      { kind: "text", title: "Equipos de 2 a 4.", text: "Historia, arqueología, código, datos u otra profesión. Mayores de 18." },
-      { kind: "questions", title: "Tres preguntas.", items: ["¿Qué quipus se parecen, en forma, número y color?", "¿Cuáles cinco representan mejor el modelo, y por qué?", "¿El patrón se sostiene si se vuelve a comprobar?"] },
-      { kind: "section", title: "La entrega" },
-      { kind: "text", title: "Elegimos 10 equipos.", text: "Esos diez muestran la demo el domingo." },
-      { kind: "text", title: "Nombre del equipo.", text: "Así los llama el jurado." },
-      { kind: "text", title: "Link de la demo.", text: "Tiene que abrir delante del jurado." },
-      { kind: "text", title: "Un video.", text: "La demo funcionando, de principio a fin." },
-      { kind: "text", title: "El dataset.", text: "Qué usaron de la base depurada y cómo lo filtraron." },
-      { kind: "text", title: "Código, datos o IA.", text: "Las tres valen. Declara la IA y explica el resultado." },
-      { kind: "text", title: "4,800 soles.", text: "2,500, 1,500 y 800. Réplicas de quipus y publicaciones." },
-      { kind: "text", title: "Formen el equipo.", text: "Elijan una pregunta y construyan." },
+      { kind: "teams", title: "Equipos de 2 a 4.", items: ["Historia", "Arqueología", "Código", "Datos", "Otra profesión", "Mayores de 18"] },
+      { kind: "text", title: "¿Qué quipus se parecen?", text: "En forma, número y color." },
+      { kind: "list", title: "Pasan 10 equipos.", items: ["La pregunta se entiende.", "Usa la base depurada.", "La demo funciona.", "El equipo lo explica.", "El resultado se puede comprobar.", "Sirve a quien investiga."] },
+      { kind: "list", title: "La entrega.", items: ["Nombre del equipo.", "Link de la demo, en vivo.", "Un video, de principio a fin.", "Qué usaron del dataset.", "Código, datos o IA, declarada."] },
+      {
+        kind: "prizes",
+        title: "4,800 soles.",
+        prizes: [
+          { place: "Primer lugar", amount: "2,500", extra: "Réplica de quipu y publicación" },
+          { place: "Segundo lugar", amount: "1,500", extra: "Réplica de quipu y publicación" },
+          { place: "Tercer lugar", amount: "800", extra: "Réplica de quipu" },
+        ],
+      },
+      { kind: "close" },
     ],
   },
   en: {
@@ -65,17 +69,20 @@ const copy = {
       { kind: "text", title: "Serve the people who study this.", text: "The jury works in archaeology and in software." },
       { kind: "section", title: "How to join" },
       { kind: "place", title: "Friday 27 to Sunday 29.", text: "At Instituto KHIPU in Cusco, or from any country." },
-      { kind: "text", title: "Teams of 2 to 4.", text: "History, archaeology, code, data, or another field. 18 and older." },
-      { kind: "questions", title: "Three questions.", items: ["Which quipus match, in shape, number and color?", "Which five best represent the model, and why?", "Does the pattern hold when you check it again?"] },
-      { kind: "section", title: "The handoff" },
-      { kind: "text", title: "We choose 10 teams.", text: "Those ten show the demo on Sunday." },
-      { kind: "text", title: "A team name.", text: "That is how the jury calls you." },
-      { kind: "text", title: "A demo link.", text: "It has to open in front of the jury." },
-      { kind: "text", title: "A video.", text: "The demo working, from start to finish." },
-      { kind: "text", title: "The dataset.", text: "What you used from the cleaned database, and how you filtered it." },
-      { kind: "text", title: "Code, data or AI.", text: "All three count. Declare the AI and explain the result." },
-      { kind: "text", title: "4,800 soles.", text: "2,500, 1,500 and 800. Quipu replicas and publications." },
-      { kind: "text", title: "Form the team.", text: "Pick one question and build." },
+      { kind: "teams", title: "Teams of 2 to 4.", items: ["History", "Archaeology", "Code", "Data", "Another field", "18 and older"] },
+      { kind: "text", title: "Which quipus match?", text: "In shape, number and color." },
+      { kind: "list", title: "10 teams go on.", items: ["The question is clear.", "It uses the cleaned database.", "The demo works.", "The team can explain it.", "The result can be checked again.", "It serves the people who study this."] },
+      { kind: "list", title: "The handoff.", items: ["A team name.", "A live demo link.", "A video, start to finish.", "What they used from the dataset.", "Code, data or AI, declared."] },
+      {
+        kind: "prizes",
+        title: "4,800 soles.",
+        prizes: [
+          { place: "First place", amount: "2,500", extra: "Quipu replica and publication" },
+          { place: "Second place", amount: "1,500", extra: "Quipu replica and publication" },
+          { place: "Third place", amount: "800", extra: "Quipu replica" },
+        ],
+      },
+      { kind: "close" },
     ],
   },
 } as const;
@@ -95,6 +102,14 @@ function CoverMark({ mark, word, label }: { mark: string; word: string; label: s
 
 type Slide = (typeof copy)[Language]["slides"][number];
 
+const confetti = Array.from({ length: 36 }, (_, index) => ({
+  x: `${(index * 37) % 100}%`,
+  delay: `${180 + (index % 8) * 35}ms`,
+  drift: `${((index % 5) - 2) * 36}px`,
+  spin: `${index % 2 === 0 ? 160 : -140}deg`,
+  color: cordColors[index % cordColors.length],
+}));
+
 const organizerMarks = [
   { src: "/partners/inkalab-logo.webp", alt: "Inkalab" },
   { src: "/partners/proyecto-quipu-logo.webp", alt: "Proyecto Quipu" },
@@ -107,6 +122,11 @@ const sponsorMarks = [
 ] as const;
 
 function SlideFace({ slide, deck, language }: { slide: Slide; deck: (typeof copy)[Language]; language: Language }) {
+  if (slide.kind === "close") {
+    return (
+      <h1 className="deck-close">Start hacking.</h1>
+    );
+  }
   if (slide.kind === "cover") {
     return (
       <>
@@ -126,13 +146,56 @@ function SlideFace({ slide, deck, language }: { slide: Slide; deck: (typeof copy
       </div>
     );
   }
-  if (slide.kind === "questions") {
+  if (slide.kind === "list") {
     return (
-      <div className="deck-questions">
+      <div className="deck-list">
         <h1>{slide.title}</h1>
         <ol>
           {slide.items.map(item => <li key={item}>{item}</li>)}
         </ol>
+      </div>
+    );
+  }
+  if (slide.kind === "teams") {
+    return (
+      <div className="deck-teams">
+        <div>
+          <h1>{slide.title}</h1>
+          <ul>
+            {slide.items.map(item => <li key={item}>{item}</li>)}
+          </ul>
+        </div>
+        <div className="deck-people" dangerouslySetInnerHTML={{ __html: peopleRow }} />
+      </div>
+    );
+  }
+  if (slide.kind === "prizes") {
+    return (
+      <div className="deck-prizes">
+        <div className="deck-confetti" aria-hidden="true">
+          {confetti.map((piece, index) => (
+            <i
+              key={index}
+              className={`deck-confetti-piece deck-cord-${piece.color}`}
+              style={{
+                left: piece.x,
+                animationDelay: piece.delay,
+                ["--drift" as string]: piece.drift,
+                ["--spin" as string]: piece.spin,
+              }}
+            />
+          ))}
+        </div>
+        <h1>{slide.title}</h1>
+        <div className="deck-prize-cards">
+          {slide.prizes.map(prize => (
+            <article className="deck-prize-card" key={prize.place}>
+              <p className="deck-prize-place">{prize.place}</p>
+              <p className="deck-prize-amount"><span>S/</span>{prize.amount}</p>
+              <p className="deck-prize-extra">{prize.extra}</p>
+            </article>
+          ))}
+        </div>
       </div>
     );
   }
