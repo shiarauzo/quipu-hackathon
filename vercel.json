@@ -8,6 +8,8 @@
     { "source": "/en", "destination": "/en/index.html" },
     { "source": "/en/brand", "destination": "/en/brand/index.html" },
     { "source": "/bases", "destination": "/bases/index.html" },
-    { "source": "/en/rules", "destination": "/en/rules/index.html" }
+    { "source": "/en/rules", "destination": "/en/rules/index.html" },
+    { "source": "/deck", "destination": "/deck/index.html" },
+    { "source": "/en/deck", "destination": "/en/deck/index.html" }
   ]
 }
