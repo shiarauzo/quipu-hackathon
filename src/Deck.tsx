@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { CuscoMap } from "./CuscoMap";
 import { InkFrame } from "./Ink";
 import type { Language } from "./content";
 
@@ -18,6 +19,8 @@ const copy = {
       { kind: "text", title: "Las bases de datos se mezclan.", text: "Hay quipus falsos, tipos distintos y lecturas que la historia ya refutó." },
       { kind: "text", title: "Hay una base depurada.", text: "Está lista para buscar lo que dejaron los incas." },
       { kind: "text", title: "KHIPU abre esta hackatón.", text: "Quiere más patrones en los quipus peruanos, con IA y con ideas nuevas." },
+      { kind: "logos", title: "Organizan.", who: "organizers" },
+      { kind: "logos", title: "Apoya.", who: "sponsor" },
       { kind: "section", title: "Qué construir" },
       { kind: "text", title: "Clasifica patrones.", text: "Agrupa los quipus por lo que comparten." },
       { kind: "text", title: "Visualiza los datos.", text: "Muestra qué tienen en común y qué falta." },
@@ -25,11 +28,9 @@ const copy = {
       { kind: "text", title: "Resuélvelo con datos.", text: "Si falta un arqueólogo, el problema sigue siendo de datos." },
       { kind: "text", title: "Sirve a quien investiga.", text: "El jurado es de arqueología y de desarrollo." },
       { kind: "section", title: "Cómo entrar" },
-      { kind: "text", title: "Del viernes 27 al domingo 29.", text: "En el Instituto KHIPU, Cusco, o desde cualquier país." },
+      { kind: "place", title: "Del viernes 27 al domingo 29.", text: "En el Instituto KHIPU, Cusco, o desde cualquier país." },
       { kind: "text", title: "Equipos de 2 a 4.", text: "Historia, arqueología, código, datos u otra profesión. Mayores de 18." },
-      { kind: "text", title: "¿Qué quipus se parecen?", text: "En forma, número y color." },
-      { kind: "text", title: "¿Cuáles cinco?", text: "Los que mejor representan el modelo, y por qué." },
-      { kind: "text", title: "¿El patrón se sostiene?", text: "Demuestra que se puede volver a comprobar." },
+      { kind: "questions", title: "Tres preguntas.", items: ["¿Qué quipus se parecen, en forma, número y color?", "¿Cuáles cinco representan mejor el modelo, y por qué?", "¿El patrón se sostiene si se vuelve a comprobar?"] },
       { kind: "section", title: "La entrega" },
       { kind: "text", title: "Elegimos 10 equipos.", text: "Esos diez muestran la demo el domingo." },
       { kind: "text", title: "Nombre del equipo.", text: "Así los llama el jurado." },
@@ -54,6 +55,8 @@ const copy = {
       { kind: "text", title: "The databases are mixed.", text: "Some include fake quipus, different types, and readings historians already rejected." },
       { kind: "text", title: "There is a cleaned database.", text: "It is ready for what the Incas left behind." },
       { kind: "text", title: "KHIPU is opening this hackathon.", text: "It wants more patterns in Peruvian quipus, with AI and with new ideas." },
+      { kind: "logos", title: "Organized by.", who: "organizers" },
+      { kind: "logos", title: "Supported by.", who: "sponsor" },
       { kind: "section", title: "What to build" },
       { kind: "text", title: "Classify patterns.", text: "Group the quipus by what they share." },
       { kind: "text", title: "Show the data.", text: "What they have in common, and what is missing." },
@@ -61,11 +64,9 @@ const copy = {
       { kind: "text", title: "Solve it with data.", text: "If the team has no archaeologist, it is still a data problem." },
       { kind: "text", title: "Serve the people who study this.", text: "The jury works in archaeology and in software." },
       { kind: "section", title: "How to join" },
-      { kind: "text", title: "Friday 27 to Sunday 29.", text: "At Instituto KHIPU in Cusco, or from any country." },
+      { kind: "place", title: "Friday 27 to Sunday 29.", text: "At Instituto KHIPU in Cusco, or from any country." },
       { kind: "text", title: "Teams of 2 to 4.", text: "History, archaeology, code, data, or another field. 18 and older." },
-      { kind: "text", title: "Which quipus match?", text: "In shape, number and color." },
-      { kind: "text", title: "Which five?", text: "The ones that best represent the model, and why." },
-      { kind: "text", title: "Does the pattern hold?", text: "Show that it can be checked again." },
+      { kind: "questions", title: "Three questions.", items: ["Which quipus match, in shape, number and color?", "Which five best represent the model, and why?", "Does the pattern hold when you check it again?"] },
       { kind: "section", title: "The handoff" },
       { kind: "text", title: "We choose 10 teams.", text: "Those ten show the demo on Sunday." },
       { kind: "text", title: "A team name.", text: "That is how the jury calls you." },
@@ -94,13 +95,60 @@ function CoverMark({ mark, word, label }: { mark: string; word: string; label: s
 
 type Slide = (typeof copy)[Language]["slides"][number];
 
-function SlideFace({ slide, deck }: { slide: Slide; deck: (typeof copy)[Language] }) {
+const organizerMarks = [
+  { src: "/partners/inkalab-logo.webp", alt: "Inkalab" },
+  { src: "/partners/proyecto-quipu-logo.webp", alt: "Proyecto Quipu" },
+  { src: "/partners/khipu-logo.webp", alt: "Instituto KHIPU" },
+  { src: "/partners/arandano-ink.svg", alt: "Arandano" },
+] as const;
+
+const sponsorMarks = [
+  { src: "/partners/khipux-logo.webp", alt: "KHIPUx" },
+] as const;
+
+function SlideFace({ slide, deck, language }: { slide: Slide; deck: (typeof copy)[Language]; language: Language }) {
   if (slide.kind === "cover") {
     return (
       <>
         <CoverMark mark={deck.mark} word={deck.word} label={deck.label} />
         <p>{slide.text}</p>
       </>
+    );
+  }
+  if (slide.kind === "logos") {
+    const marks = slide.who === "sponsor" ? sponsorMarks : organizerMarks;
+    return (
+      <div className={slide.who === "sponsor" ? "deck-logos is-sponsor" : "deck-logos"}>
+        <h1>{slide.title}</h1>
+        <div className="deck-logo-row">
+          {marks.map(mark => <img key={mark.alt} src={mark.src} alt={mark.alt} />)}
+        </div>
+      </div>
+    );
+  }
+  if (slide.kind === "questions") {
+    return (
+      <div className="deck-questions">
+        <h1>{slide.title}</h1>
+        <ol>
+          {slide.items.map(item => <li key={item}>{item}</li>)}
+        </ol>
+      </div>
+    );
+  }
+  if (slide.kind === "place") {
+    return (
+      <div className="deck-place">
+        <div>
+          <h1>{slide.title}</h1>
+          <p>{slide.text}</p>
+        </div>
+        <div className="deck-map">
+          <figure className="cusco-map is-written">
+            <CuscoMap language={language} />
+          </figure>
+        </div>
+      </div>
     );
   }
   return (
@@ -198,7 +246,7 @@ export function Deck({ language }: { language: Language }) {
                 setLayers(current => current.filter(item => item.id !== layer.id));
               }}
             >
-              <SlideFace slide={slide} deck={deck} />
+              <SlideFace slide={slide} deck={deck} language={language} />
             </div>
           );
         })}
