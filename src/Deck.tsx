@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { InkFrame } from "./Ink";
 import type { Language } from "./content";
 
@@ -92,13 +92,64 @@ function CoverMark({ mark, word, label }: { mark: string; word: string; label: s
   );
 }
 
+type Slide = (typeof copy)[Language]["slides"][number];
+
+function SlideFace({ slide, deck }: { slide: Slide; deck: (typeof copy)[Language] }) {
+  if (slide.kind === "cover") {
+    return (
+      <>
+        <CoverMark mark={deck.mark} word={deck.word} label={deck.label} />
+        <p>{slide.text}</p>
+      </>
+    );
+  }
+  return (
+    <>
+      <h1>{slide.title}</h1>
+      {slide.kind === "text" ? <p>{slide.text}</p> : null}
+    </>
+  );
+}
+
+type Layer = { index: number; role: "in" | "out"; direction: 1 | -1; id: number; ready: boolean };
+
 export function Deck({ language }: { language: Language }) {
   const deck = copy[language];
   const slides = deck.slides;
-  const [index, setIndex] = useState(0);
   const last = slides.length - 1;
-  const slide = slides[index];
-  const section = slide.kind === "section";
+  const reduced = useRef(false);
+  const [layers, setLayers] = useState<Layer[]>([{ index: 0, role: "in", direction: 1, id: 0, ready: true }]);
+  const active = layers.find(layer => layer.role === "in") ?? layers[0];
+  const section = slides[active.index].kind === "section";
+
+  useEffect(() => {
+    reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }, []);
+
+  useEffect(() => {
+    if (!layers.some(layer => layer.role === "in" && !layer.ready)) return;
+    const frame = requestAnimationFrame(() => {
+      setLayers(current => current.map(layer => layer.role === "in" && !layer.ready ? { ...layer, ready: true } : layer));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [layers]);
+
+  const goTo = (next: number) => {
+    setLayers(current => {
+      const shown = current.find(layer => layer.role === "in") ?? current[0];
+      const index = Math.min(last, Math.max(0, next));
+      if (shown.index === index) return current;
+      if (reduced.current) return [{ index, role: "in", direction: 1, id: shown.id + 1, ready: true }];
+      const direction: 1 | -1 = index > shown.index ? 1 : -1;
+      return [
+        { ...shown, role: "out", direction },
+        { index, role: "in", direction, id: shown.id + 1, ready: false },
+      ];
+    });
+  };
+
+  const goToRef = useRef(goTo);
+  goToRef.current = goTo;
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -106,16 +157,20 @@ export function Deck({ language }: { language: Language }) {
       const previous = ["ArrowLeft", "ArrowUp", "PageUp"].includes(event.key);
       if (!next && !previous && event.key !== "Home" && event.key !== "End") return;
       event.preventDefault();
-      if (event.key === "Home") setIndex(0);
-      else if (event.key === "End") setIndex(last);
-      else if (next) setIndex(current => Math.min(current + 1, last));
-      else setIndex(current => Math.max(current - 1, 0));
+      const shown = layers.find(layer => layer.role === "in");
+      const index = shown?.index ?? 0;
+      if (event.key === "Home") goToRef.current(0);
+      else if (event.key === "End") goToRef.current(last);
+      else goToRef.current(index + (next ? 1 : -1));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [last]);
+  }, [last, layers]);
 
-  const go = (direction: 1 | -1) => setIndex(current => Math.min(last, Math.max(0, current + direction)));
+  const go = (direction: 1 | -1) => {
+    const shown = layers.find(layer => layer.role === "in") ?? layers[0];
+    goTo(shown.index + direction);
+  };
 
   return (
     <main
@@ -128,19 +183,25 @@ export function Deck({ language }: { language: Language }) {
     >
       <div className="frame">
         <InkFrame />
-        <div className="deck-slide" aria-live="polite">
-          {slide.kind === "cover" ? (
-            <>
-              <CoverMark mark={deck.mark} word={deck.word} label={deck.label} />
-              <p>{slide.text}</p>
-            </>
-          ) : (
-            <>
-              <h1>{slide.title}</h1>
-              {slide.kind === "text" ? <p>{slide.text}</p> : null}
-            </>
-          )}
-        </div>
+        {layers.map(layer => {
+          const slide = slides[layer.index];
+          const entering = layer.role === "in";
+          return (
+            <div
+              key={layer.id}
+              className={`deck-slide${entering ? " is-in" : " is-out"}${layer.ready ? " is-ready" : ""}${slide.kind === "section" ? " is-section" : ""}`}
+              data-direction={layer.direction}
+              aria-live={entering ? "polite" : undefined}
+              aria-hidden={entering ? undefined : true}
+              onTransitionEnd={(event) => {
+                if (entering || event.target !== event.currentTarget || event.propertyName !== "filter") return;
+                setLayers(current => current.filter(item => item.id !== layer.id));
+              }}
+            >
+              <SlideFace slide={slide} deck={deck} />
+            </div>
+          );
+        })}
       </div>
     </main>
   );

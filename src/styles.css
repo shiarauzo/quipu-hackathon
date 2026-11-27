@@ -1352,18 +1352,48 @@ main {
   background: var(--paper);
   color: var(--ink);
   cursor: default;
+  transition: background-color 420ms var(--ease-out), color 420ms var(--ease-out);
 }
-.deck .frame { min-height: 100svh; background: var(--paper); }
-.deck .ink-frame { inset: 14px; }
-.deck-slide {
+.deck .frame {
+  position: relative;
   min-height: 100svh;
+  overflow: hidden;
+  background: var(--paper);
+  transition: background-color 420ms var(--ease-out), color 420ms var(--ease-out);
+}
+.deck .ink-frame { inset: 14px; transition: color 420ms var(--ease-out); }
+.deck-slide {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 12vh 8vw;
   text-align: center;
+  background: var(--paper);
+  color: var(--ink);
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition: opacity 420ms var(--ease-out), filter 420ms var(--ease-out), transform 420ms var(--ease-out);
 }
+.deck-slide.is-in { z-index: 2; }
+.deck-slide.is-in:not(.is-ready) {
+  opacity: 0;
+  filter: blur(14px);
+  transform: translateY(16px);
+}
+.deck-slide.is-in:not(.is-ready)[data-direction="-1"] { transform: translateY(-16px); }
+.deck-slide.is-out {
+  z-index: 1;
+  opacity: 1;
+  filter: blur(16px);
+  transform: translateY(-14px);
+  pointer-events: none;
+}
+.deck-slide.is-out[data-direction="-1"] { transform: translateY(16px); }
 .deck h1,
 .deck-mark {
   margin: 0;
@@ -1405,9 +1435,10 @@ main {
 .deck-cord-green { color: var(--green); }
 .deck-cord-violet { color: var(--violet); }
 .deck.is-section,
-.deck.is-section .frame { background: var(--ink); color: var(--paper); }
+.deck.is-section .frame,
+.deck-slide.is-section { background: var(--ink); color: var(--paper); }
 .deck.is-section .ink-frame { color: var(--paper); }
-.deck.is-section h1 { max-width: 10ch; font-size: clamp(72px, 10vw, 140px); }
+.deck-slide.is-section h1 { max-width: 10ch; font-size: clamp(72px, 10vw, 140px); }
 
 .site-credit a {
   color: var(--ink);
@@ -1665,6 +1696,12 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .deck,
+  .deck .frame,
+  .deck .ink-frame,
+  .deck-slide { transition: none; }
+  .deck-slide.is-in:not(.is-ready),
+  .deck-slide.is-out { opacity: 1; filter: none; transform: none; }
   html { scroll-behavior: auto; }
   html.is-snapping { scroll-snap-type: y proximity; }
   .snap-reveal,
